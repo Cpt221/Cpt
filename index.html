@@ -1,11 +1,12 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>简易记账系统</title>
-    <!-- 引入图标库增强视觉效果 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入Excel导出库 -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         /* 全局样式重置与基础设置 */
         * {
@@ -61,10 +62,101 @@
             overflow: hidden;
         }
 
+        /* 登录界面 */
+        .login-card {
+            padding: 60px 40px;
+            text-align: center;
+            display: block;
+        }
+
+        .login-header {
+            margin-bottom: 30px;
+        }
+
+        .login-icon {
+            font-size: 80px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            animation: bounce 1.5s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 15px;
+        }
+
+        .login-desc {
+            font-size: 16px;
+            color: var(--gray-600);
+            line-height: 1.6;
+            margin-bottom: 30px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* 忘记密码链接 */
+        .forgot-pwd-link {
+            text-align: right;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .forgot-pwd-link a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .forgot-pwd-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* 登录表单 */
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            background: white;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
         /* 初始欢迎界面 */
         .welcome-card {
             padding: 60px 40px;
             text-align: center;
+            display: none;
         }
 
         .welcome-header {
@@ -76,11 +168,6 @@
             color: var(--primary);
             margin-bottom: 20px;
             animation: bounce 1.5s infinite alternate;
-        }
-
-        @keyframes bounce {
-            from { transform: translateY(0); }
-            to { transform: translateY(-10px); }
         }
 
         .welcome-title {
@@ -120,6 +207,74 @@
             font-weight: 600;
             display: flex;
             align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid white;
+            object-fit: cover;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown {
+            position: absolute;
+            top: 45px;
+            right: 0;
+            width: 200px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            padding: 10px 0;
+            display: none;
+            z-index: 100;
+        }
+
+        .user-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            color: var(--gray-700);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dropdown-item:hover {
+            background: var(--gray-100);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--gray-200);
+            margin: 5px 0;
+        }
+
+        .book-actions {
+            display: flex;
             gap: 10px;
         }
 
@@ -194,38 +349,20 @@
             gap: 20px;
         }
 
-        .form-group {
-            margin-bottom: 0;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--gray-700);
-            margin-bottom: 8px;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-sm);
-            font-size: 14px;
-            background: white;
-            outline: none;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-
         .form-actions {
             grid-column: 1 / 3;
             display: flex;
             gap: 15px;
             margin-top: 10px;
+        }
+
+        /* 导出按钮组 */
+        .export-btn-group {
+            margin-bottom: 20px;
+            text-align: right;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
         }
 
         /* 按钮样式 */
@@ -302,6 +439,11 @@
 
         .btn-block {
             width: 100%;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
         }
 
         /* 记录列表样式 */
@@ -394,9 +536,127 @@
             margin-left: 20px;
         }
 
-        .btn-sm {
-            padding: 6px 12px;
-            font-size: 12px;
+        /* 模态框样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 400px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--gray-600);
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* 头像选择器 */
+        .avatar-selector {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .avatar-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .avatar-option.selected {
+            border-color: var(--primary);
+        }
+
+        /* 自定义头像上传区域 */
+        .custom-avatar-upload {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .custom-avatar-upload:hover {
+            border-color: var(--primary);
+            background: var(--gray-50);
+        }
+
+        .custom-avatar-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            object-fit: cover;
+            border: 2px solid var(--gray-200);
+            display: none;
+        }
+
+        .custom-avatar-text {
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+
+        #avatarFile {
+            display: none;
         }
 
         /* 响应式适配 */
@@ -414,7 +674,7 @@
                 grid-template-columns: 1fr;
             }
             
-            .welcome-card {
+            .welcome-card, .login-card {
                 padding: 40px 20px;
             }
             
@@ -433,10 +693,88 @@
                 margin-top: 10px;
                 align-self: flex-end;
             }
+
+            .avatar-selector {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .export-btn-group {
+                flex-direction: column;
+                align-items: flex-end;
+            }
+        }
+
+        /* 提示框样式 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast-success {
+            background: rgba(16, 185, 129, 0.9);
+        }
+
+        .toast-error {
+            background: rgba(239, 68, 68, 0.9);
+        }
+
+        .toast-warning {
+            background: rgba(245, 158, 11, 0.9);
         }
     </style>
 </head>
 <body>
+    <!-- 用户登录界面（默认显示） -->
+    <div class="card login-card" id="loginCard">
+        <div class="login-header">
+            <div class="login-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <h1 class="login-title">用户登录</h1>
+            <p class="login-desc">
+                请登录你的账号，开始管理个人收支记录
+            </p>
+        </div>
+        
+        <div class="login-form">
+            <div class="form-group">
+                <label class="form-label" for="username">用户名</label>
+                <input type="text" class="form-control" id="username" placeholder="请输入用户名（如：user1）">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">密码</label>
+                <input type="password" class="form-control" id="password" placeholder="请输入密码（如：123456）">
+                <div class="forgot-pwd-link">
+                    <a href="javascript:void(0)" onclick="openForgotPwdModal()">忘记密码？</a>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="login()">
+                <i class="fas fa-sign-in-alt"></i> 登录
+            </button>
+            <div style="margin-top: 15px;">
+                <button class="btn btn-outline btn-block" onclick="register()">
+                    <i class="fas fa-user-plus"></i> 注册新用户
+                </button>
+            </div>
+            <div style="margin-top: 10px; font-size: 12px; color: var(--gray-600);">
+                <p>测试账号：test / 密码：123456</p>
+            </div>
+        </div>
+    </div>
+
     <!-- 初始欢迎界面 -->
     <div class="card welcome-card" id="welcomeCard">
         <div class="welcome-header">
@@ -459,12 +797,41 @@
             <h2 class="book-title">
                 <i class="fas fa-bookkeeping"></i> 我的记账本
             </h2>
-            <button class="btn btn-outline" onclick="backToWelcome()">
-                <i class="fas fa-arrow-left"></i> 返回首页
-            </button>
+            <div class="user-info" onclick="toggleUserDropdown()">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <span id="userDisplayName">用户名</span>
+                <!-- 用户下拉菜单 -->
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item" onclick="openAvatarModal()">
+                        <i class="fas fa-user-circle"></i> 更换头像
+                    </div>
+                    <div class="dropdown-item" onclick="openChangePwdModal()">
+                        <i class="fas fa-key"></i> 修改密码
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> 退出登录
+                    </div>
+                </div>
+            </div>
+            <div class="book-actions">
+                <button class="btn btn-outline" onclick="backToWelcome()">
+                    <i class="fas fa-arrow-left"></i> 返回首页
+                </button>
+            </div>
         </div>
         
         <div class="book-body">
+            <!-- 导出按钮组 -->
+            <div class="export-btn-group">
+                <button class="btn btn-success btn-sm" onclick="exportRecords('json')">
+                    <i class="fas fa-file-code"></i> 导出JSON
+                </button>
+                <button class="btn btn-success btn-sm" onclick="exportRecords('excel')">
+                    <i class="fas fa-file-excel"></i> 导出Excel
+                </button>
+            </div>
+
             <!-- 统计摘要 -->
             <div class="summary-container">
                 <div class="summary-card summary-income">
@@ -539,36 +906,639 @@
         </div>
     </div>
 
+    <!-- 修改密码模态框 -->
+    <div class="modal" id="changePwdModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">修改密码</h3>
+                <button class="modal-close" onclick="closeChangePwdModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="oldPassword">原密码</label>
+                    <input type="password" class="form-control" id="oldPassword" placeholder="请输入原密码">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newPassword">新密码</label>
+                    <input type="password" class="form-control" id="newPassword" placeholder="请输入新密码（至少6位）">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">确认新密码</label>
+                    <input type="password" class="form-control" id="confirmPassword" placeholder="请再次输入新密码">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeChangePwdModal()">取消</button>
+                <button class="btn btn-primary" onclick="changePassword()">确认修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 忘记密码模态框 -->
+    <div class="modal" id="forgotPwdModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">找回密码</h3>
+                <button class="modal-close" onclick="closeForgotPwdModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="forgotUsername">用户名</label>
+                    <input type="text" class="form-control" id="forgotUsername" placeholder="请输入要找回密码的用户名">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newPwd">新密码</label>
+                    <input type="password" class="form-control" id="newPwd" placeholder="请输入新密码（至少6位）">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirmNewPwd">确认新密码</label>
+                    <input type="password" class="form-control" id="confirmNewPwd" placeholder="请再次输入新密码">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeForgotPwdModal()">取消</button>
+                <button class="btn btn-primary" onclick="resetPassword()">确认重置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 更换头像模态框 -->
+    <div class="modal" id="avatarModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">更换头像</h3>
+                <button class="modal-close" onclick="closeAvatarModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 10px; font-size: 14px; color: var(--gray-700);">选择预设头像：</p>
+                <div class="avatar-selector" id="avatarSelector">
+                    <!-- 头像选项会通过JS动态生成 -->
+                </div>
+                
+                <div style="margin: 20px 0; border-top: 1px solid var(--gray-200);"></div>
+                
+                <p style="margin-bottom: 10px; font-size: 14px; color: var(--gray-700);">或上传自定义头像：</p>
+                <!-- 自定义头像上传 -->
+                <div class="custom-avatar-upload" onclick="document.getElementById('avatarFile').click()">
+                    <img id="customAvatarPreview" class="custom-avatar-preview" src="" alt="头像预览">
+                    <div class="custom-avatar-text" id="uploadText">
+                        <i class="fas fa-upload"></i> 点击上传头像图片
+                    </div>
+                </div>
+                <input type="file" id="avatarFile" accept="image/*" onchange="previewAvatar(this)">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeAvatarModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveAvatar()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
     <script>
-        // 存储记账记录的数组
-        let records = [];
+        // 全局变量
+        let currentUser = null; // 当前登录用户
+        let records = []; // 当前用户的记账记录
+        let selectedAvatar = null; // 选中的预设头像索引
+        let customAvatarData = null; // 自定义头像Base64数据
         
+        // 预设头像颜色和字符
+        const avatarPresets = [
+            { char: 'U', color: '#3b82f6' },
+            { char: 'A', color: '#10b981' },
+            { char: 'B', color: '#f59e0b' },
+            { char: 'C', color: '#ef4444' },
+            { char: 'D', color: '#8b5cf6' },
+            { char: 'E', color: '#ec4899' },
+            { char: 'F', color: '#06b6d4' },
+            { char: 'G', color: '#14b8a6' },
+            { char: 'H', color: '#f97316' },
+            { char: 'I', color: '#64748b' }
+        ];
+
         // 页面加载初始化
         window.onload = function() {
-            // 设置默认日期为今天
+            // 1. 检查是否有已登录的用户（解决刷新回到初始界面问题）
+            checkLoginStatus();
+            
+            // 2. 设置默认日期为今天
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('recordDate').value = today;
             
-            // 初始化统计数据
-            updateSummary();
+            // 3. 初始化头像选择器
+            initAvatarSelector();
+            
+            // 4. 点击空白处关闭下拉菜单
+            document.addEventListener('click', function(e) {
+                const userInfo = document.querySelector('.user-info');
+                const dropdown = document.getElementById('userDropdown');
+                if (!userInfo.contains(e.target) && dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            });
         };
 
-        // 显示记账系统，隐藏欢迎界面
+        // 初始化头像选择器
+        function initAvatarSelector() {
+            const selector = document.getElementById('avatarSelector');
+            selector.innerHTML = '';
+            
+            avatarPresets.forEach((avatar, index) => {
+                const avatarEl = document.createElement('div');
+                avatarEl.className = 'avatar-option';
+                avatarEl.style.background = avatar.color;
+                avatarEl.style.color = 'white';
+                avatarEl.textContent = avatar.char;
+                avatarEl.dataset.index = index;
+                
+                // 如果是当前用户的头像，选中
+                if (currentUser && currentUser.avatarIndex === index && !currentUser.customAvatar) {
+                    avatarEl.classList.add('selected');
+                    selectedAvatar = index;
+                }
+                
+                // 点击选择头像
+                avatarEl.addEventListener('click', function() {
+                    // 移除其他选中状态
+                    document.querySelectorAll('.avatar-option').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    // 添加当前选中状态
+                    this.classList.add('selected');
+                    selectedAvatar = parseInt(this.dataset.index);
+                    // 清空自定义头像
+                    customAvatarData = null;
+                    document.getElementById('customAvatarPreview').style.display = 'none';
+                    document.getElementById('uploadText').style.display = 'block';
+                });
+                
+                selector.appendChild(avatarEl);
+            });
+        }
+
+        // 预览自定义头像
+        function previewAvatar(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            // 检查文件类型
+            if (!file.type.startsWith('image/')) {
+                showToast('请上传图片格式的文件', 'error');
+                return;
+            }
+            
+            // 检查文件大小（限制2MB）
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('头像图片大小不能超过2MB', 'error');
+                input.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customAvatarData = e.target.result;
+                // 显示预览
+                const previewImg = document.getElementById('customAvatarPreview');
+                previewImg.src = customAvatarData;
+                previewImg.style.display = 'block';
+                document.getElementById('uploadText').style.display = 'none';
+                
+                // 取消预设头像选中
+                document.querySelectorAll('.avatar-option').forEach(el => {
+                    el.classList.remove('selected');
+                });
+                selectedAvatar = null;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 检查登录状态（核心：解决刷新丢失状态）
+        function checkLoginStatus() {
+            // 从localStorage获取登录状态
+            const loggedInUser = localStorage.getItem('loggedInUser');
+            const pageState = localStorage.getItem('pageState');
+            
+            if (loggedInUser) {
+                // 有登录用户
+                currentUser = JSON.parse(loggedInUser);
+                loadUserRecords(); // 加载该用户的记账记录
+                
+                // 更新用户信息显示
+                document.getElementById('userDisplayName').textContent = currentUser.username;
+                
+                // 设置用户头像
+                if (currentUser.customAvatar) {
+                    // 自定义头像
+                    document.getElementById('userAvatar').style.background = 'none';
+                    document.getElementById('userAvatar').innerHTML = `<img src="${currentUser.customAvatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                } else if (currentUser.avatarIndex !== undefined) {
+                    // 预设头像
+                    const avatar = avatarPresets[currentUser.avatarIndex];
+                    document.getElementById('userAvatar').textContent = avatar.char;
+                    document.getElementById('userAvatar').style.background = avatar.color;
+                    document.getElementById('userAvatar').style.color = 'white';
+                } else {
+                    // 默认头像
+                    document.getElementById('userAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+                    document.getElementById('userAvatar').style.background = '#3b82f6';
+                    document.getElementById('userAvatar').style.color = 'white';
+                }
+                
+                // 根据保存的页面状态显示对应界面
+                if (pageState === 'book') {
+                    // 显示记账系统
+                    document.getElementById('loginCard').style.display = 'none';
+                    document.getElementById('welcomeCard').style.display = 'none';
+                    document.getElementById('accountBook').style.display = 'flex';
+                    renderRecords();
+                    updateSummary();
+                } else if (pageState === 'welcome') {
+                    // 显示欢迎页
+                    document.getElementById('loginCard').style.display = 'none';
+                    document.getElementById('welcomeCard').style.display = 'block';
+                    document.getElementById('accountBook').style.display = 'none';
+                }
+            } else {
+                // 未登录，显示登录页
+                document.getElementById('loginCard').style.display = 'block';
+                document.getElementById('welcomeCard').style.display = 'none';
+                document.getElementById('accountBook').style.display = 'none';
+            }
+        }
+
+        // 切换用户下拉菜单
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // 用户登录
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!username || !password) {
+                showToast('请输入用户名和密码', 'error');
+                return;
+            }
+            
+            // 从localStorage获取所有用户
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                // 登录成功
+                currentUser = user;
+                // 保存登录状态到localStorage
+                localStorage.setItem('loggedInUser', JSON.stringify(user));
+                // 初始页面状态设为欢迎页
+                localStorage.setItem('pageState', 'welcome');
+                
+                // 加载用户的记账记录
+                loadUserRecords();
+                
+                // 更新用户信息显示
+                document.getElementById('userDisplayName').textContent = user.username;
+                
+                // 设置用户头像
+                if (user.customAvatar) {
+                    // 自定义头像
+                    document.getElementById('userAvatar').style.background = 'none';
+                    document.getElementById('userAvatar').innerHTML = `<img src="${user.customAvatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                } else if (user.avatarIndex !== undefined) {
+                    // 预设头像
+                    const avatar = avatarPresets[user.avatarIndex];
+                    document.getElementById('userAvatar').textContent = avatar.char;
+                    document.getElementById('userAvatar').style.background = avatar.color;
+                    document.getElementById('userAvatar').style.color = 'white';
+                } else {
+                    document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+                    document.getElementById('userAvatar').style.background = '#3b82f6';
+                    document.getElementById('userAvatar').style.color = 'white';
+                }
+                
+                // 显示欢迎页
+                document.getElementById('loginCard').style.display = 'none';
+                document.getElementById('welcomeCard').style.display = 'block';
+                document.getElementById('accountBook').style.display = 'none';
+                
+                showToast(`欢迎回来，${user.username}！`, 'success');
+                
+                // 清空登录表单
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            } else {
+                showToast('用户名或密码错误', 'error');
+            }
+        }
+
+        // 用户注册
+        function register() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!username || !password) {
+                showToast('请输入用户名和密码', 'error');
+                return;
+            }
+            
+            if (username.length < 3 || password.length < 6) {
+                showToast('用户名至少3位，密码至少6位', 'warning');
+                return;
+            }
+            
+            // 从localStorage获取所有用户
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // 检查用户名是否已存在
+            if (users.some(u => u.username === username)) {
+                showToast('用户名已存在，请更换', 'error');
+                return;
+            }
+            
+            // 创建新用户
+            const newUser = {
+                id: Date.now(),
+                username: username,
+                password: password,
+                createTime: new Date().toISOString(),
+                avatarIndex: 0 // 默认第一个头像
+            };
+            
+            // 保存新用户
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            showToast('注册成功，请登录', 'success');
+            
+            // 清空表单
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // 退出登录
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                // 清除登录状态
+                localStorage.removeItem('loggedInUser');
+                localStorage.removeItem('pageState');
+                
+                // 重置变量
+                currentUser = null;
+                records = [];
+                
+                // 显示登录页
+                document.getElementById('loginCard').style.display = 'block';
+                document.getElementById('welcomeCard').style.display = 'none';
+                document.getElementById('accountBook').style.display = 'none';
+                
+                showToast('已成功退出登录', 'success');
+            }
+        }
+
+        // 打开修改密码模态框
+        function openChangePwdModal() {
+            document.getElementById('changePwdModal').classList.add('show');
+            // 清空表单
+            document.getElementById('oldPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        }
+
+        // 关闭修改密码模态框
+        function closeChangePwdModal() {
+            document.getElementById('changePwdModal').classList.remove('show');
+        }
+
+        // 修改密码
+        function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value.trim();
+            const newPassword = document.getElementById('newPassword').value.trim();
+            const confirmPassword = document.getElementById('confirmPassword').value.trim();
+            
+            // 验证
+            if (!oldPassword || !newPassword || !confirmPassword) {
+                showToast('请填写所有密码字段', 'error');
+                return;
+            }
+            
+            if (oldPassword !== currentUser.password) {
+                showToast('原密码输入错误', 'error');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showToast('新密码至少6位', 'warning');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showToast('两次输入的新密码不一致', 'error');
+                return;
+            }
+            
+            if (oldPassword === newPassword) {
+                showToast('新密码不能与原密码相同', 'warning');
+                return;
+            }
+            
+            // 更新密码
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            if (userIndex !== -1) {
+                users[userIndex].password = newPassword;
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                // 更新当前用户和登录状态
+                currentUser.password = newPassword;
+                localStorage.setItem('loggedInUser', JSON.stringify(currentUser));
+                
+                showToast('密码修改成功，请重新登录', 'success');
+                
+                // 关闭模态框并退出登录
+                closeChangePwdModal();
+                logout();
+            }
+        }
+
+        // 打开忘记密码模态框
+        function openForgotPwdModal() {
+            document.getElementById('forgotPwdModal').classList.add('show');
+            // 清空表单
+            document.getElementById('forgotUsername').value = '';
+            document.getElementById('newPwd').value = '';
+            document.getElementById('confirmNewPwd').value = '';
+        }
+
+        // 关闭忘记密码模态框
+        function closeForgotPwdModal() {
+            document.getElementById('forgotPwdModal').classList.remove('show');
+        }
+
+        // 重置密码（忘记密码）
+        function resetPassword() {
+            const username = document.getElementById('forgotUsername').value.trim();
+            const newPwd = document.getElementById('newPwd').value.trim();
+            const confirmNewPwd = document.getElementById('confirmNewPwd').value.trim();
+            
+            // 验证
+            if (!username || !newPwd || !confirmNewPwd) {
+                showToast('请填写所有字段', 'error');
+                return;
+            }
+            
+            if (newPwd.length < 6) {
+                showToast('新密码至少6位', 'warning');
+                return;
+            }
+            
+            if (newPwd !== confirmNewPwd) {
+                showToast('两次输入的新密码不一致', 'error');
+                return;
+            }
+            
+            // 查找用户
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.username === username);
+            
+            if (userIndex === -1) {
+                showToast('用户名不存在', 'error');
+                return;
+            }
+            
+            // 更新密码
+            users[userIndex].password = newPwd;
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            showToast('密码重置成功，请使用新密码登录', 'success');
+            closeForgotPwdModal();
+        }
+
+        // 打开更换头像模态框
+        function openAvatarModal() {
+            // 重置自定义头像变量
+            customAvatarData = null;
+            document.getElementById('customAvatarPreview').style.display = 'none';
+            document.getElementById('uploadText').style.display = 'block';
+            document.getElementById('avatarFile').value = '';
+            
+            // 重新初始化头像选择器
+            initAvatarSelector();
+            document.getElementById('avatarModal').classList.add('show');
+        }
+
+        // 关闭更换头像模态框
+        function closeAvatarModal() {
+            document.getElementById('avatarModal').classList.remove('show');
+        }
+
+        // 保存头像设置
+        function saveAvatar() {
+            if (!selectedAvatar && !customAvatarData) {
+                showToast('请选择或上传一个头像', 'warning');
+                return;
+            }
+            
+            // 更新用户头像
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            if (userIndex !== -1) {
+                if (customAvatarData) {
+                    // 保存自定义头像
+                    users[userIndex].customAvatar = customAvatarData;
+                    users[userIndex].avatarIndex = null; // 清空预设头像
+                } else {
+                    // 保存预设头像
+                    users[userIndex].avatarIndex = selectedAvatar;
+                    users[userIndex].customAvatar = null; // 清空自定义头像
+                }
+                
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                // 更新当前用户和登录状态
+                currentUser = users[userIndex];
+                localStorage.setItem('loggedInUser', JSON.stringify(currentUser));
+                
+                // 更新界面显示
+                if (customAvatarData) {
+                    document.getElementById('userAvatar').style.background = 'none';
+                    document.getElementById('userAvatar').innerHTML = `<img src="${customAvatarData}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                } else {
+                    const avatar = avatarPresets[selectedAvatar];
+                    document.getElementById('userAvatar').style.background = avatar.color;
+                    document.getElementById('userAvatar').style.color = 'white';
+                    document.getElementById('userAvatar').textContent = avatar.char;
+                    document.getElementById('userAvatar').innerHTML = avatar.char;
+                }
+                
+                showToast('头像更换成功', 'success');
+                closeAvatarModal();
+            }
+        }
+
+        // 加载用户的记账记录
+        function loadUserRecords() {
+            if (!currentUser) return;
+            
+            // 从localStorage获取该用户的记录
+            const allRecords = JSON.parse(localStorage.getItem('userRecords') || '{}');
+            records = allRecords[currentUser.id] || [];
+            
+            // 更新统计
+            updateSummary();
+        }
+
+        // 保存用户的记账记录到localStorage
+        function saveUserRecords() {
+            if (!currentUser) return;
+            
+            // 获取所有用户的记录
+            const allRecords = JSON.parse(localStorage.getItem('userRecords') || '{}');
+            // 更新当前用户的记录
+            allRecords[currentUser.id] = records;
+            // 保存回localStorage
+            localStorage.setItem('userRecords', JSON.stringify(allRecords));
+        }
+
+        // 显示欢迎界面（从登录页进入）
+        function showWelcome() {
+            document.getElementById('loginCard').style.display = 'none';
+            document.getElementById('welcomeCard').style.display = 'block';
+            document.getElementById('accountBook').style.display = 'none';
+            // 保存页面状态
+            localStorage.setItem('pageState', 'welcome');
+        }
+
+        // 显示记账系统
         function showAccountBook() {
+            document.getElementById('loginCard').style.display = 'none';
             document.getElementById('welcomeCard').style.display = 'none';
             document.getElementById('accountBook').style.display = 'flex';
+            // 保存页面状态
+            localStorage.setItem('pageState', 'book');
+            // 渲染记录列表
+            renderRecords();
         }
 
         // 返回初始欢迎界面
         function backToWelcome() {
-            if (confirm('确定要返回首页吗？当前记账数据不会丢失')) {
-                document.getElementById('accountBook').style.display = 'none';
-                document.getElementById('welcomeCard').style.display = 'block';
-            }
+            document.getElementById('accountBook').style.display = 'none';
+            document.getElementById('welcomeCard').style.display = 'block';
+            // 保存页面状态
+            localStorage.setItem('pageState', 'welcome');
         }
 
         // 添加记账记录
         function addRecord() {
+            if (!currentUser) {
+                showToast('请先登录', 'error');
+                return;
+            }
+            
             // 获取表单数据
             const type = document.getElementById('recordType').value;
             const amount = parseFloat(document.getElementById('recordAmount').value);
@@ -577,13 +1547,13 @@
 
             // 数据验证
             if (isNaN(amount) || amount <= 0) {
-                alert('请输入有效的金额（大于0）！');
+                showToast('请输入有效的金额（大于0）！', 'error');
                 document.getElementById('recordAmount').focus();
                 return;
             }
 
             if (!date) {
-                alert('请选择交易日期！');
+                showToast('请选择交易日期！', 'error');
                 document.getElementById('recordDate').focus();
                 return;
             }
@@ -594,11 +1564,15 @@
                 type: type,
                 amount: amount,
                 desc: desc,
-                date: date
+                date: date,
+                createTime: new Date().toISOString()
             };
 
             // 添加到数组
             records.push(record);
+            
+            // 保存到localStorage
+            saveUserRecords();
             
             // 更新界面
             renderRecords();
@@ -607,37 +1581,8 @@
             // 重置表单
             resetForm();
             
-            // 成功提示（更友好的提示）
-            const Toast = {
-                show: function(message) {
-                    // 创建提示元素
-                    const toast = document.createElement('div');
-                    toast.style.position = 'fixed';
-                    toast.style.bottom = '30px';
-                    toast.style.left = '50%';
-                    toast.style.transform = 'translateX(-50%)';
-                    toast.style.background = 'rgba(16, 185, 129, 0.9)';
-                    toast.style.color = 'white';
-                    toast.style.padding = '12px 24px';
-                    toast.style.borderRadius = '8px';
-                    toast.style.zIndex = '9999';
-                    toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
-                    toast.textContent = message;
-                    
-                    // 添加到页面
-                    document.body.appendChild(toast);
-                    
-                    // 3秒后移除
-                    setTimeout(() => {
-                        toast.style.opacity = '0';
-                        setTimeout(() => {
-                            document.body.removeChild(toast);
-                        }, 300);
-                    }, 3000);
-                }
-            };
-            
-            Toast.show('记录添加成功！');
+            // 提示成功
+            showToast('记录添加成功！', 'success');
         }
 
         // 重置表单
@@ -734,35 +1679,117 @@
                 // 过滤掉要删除的记录
                 records = records.filter(record => record.id !== id);
                 
+                // 保存到localStorage
+                saveUserRecords();
+                
                 // 更新界面
                 renderRecords();
                 updateSummary();
                 
                 // 提示删除成功
-                const Toast = {
-                    show: function(message) {
-                        const toast = document.createElement('div');
-                        toast.style.position = 'fixed';
-                        toast.style.bottom = '30px';
-                        toast.style.left = '50%';
-                        toast.style.transform = 'translateX(-50%)';
-                        toast.style.background = 'rgba(239, 68, 68, 0.9)';
-                        toast.style.color = 'white';
-                        toast.style.padding = '12px 24px';
-                        toast.style.borderRadius = '8px';
-                        toast.style.zIndex = '9999';
-                        toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
-                        toast.textContent = message;
-                        document.body.appendChild(toast);
-                        setTimeout(() => {
-                            toast.style.opacity = '0';
-                            setTimeout(() => document.body.removeChild(toast), 300);
-                        }, 3000);
-                    }
+                showToast('记录已删除', 'warning');
+            }
+        }
+
+        // 导出记账数据（支持JSON和Excel）
+        function exportRecords(format) {
+            if (records.length === 0) {
+                showToast('暂无数据可导出', 'warning');
+                return;
+            }
+            
+            const dateStr = new Date().toLocaleDateString('zh-CN').replace(/\//g, '-');
+            const fileName = `记账数据_${currentUser.username}_${dateStr}`;
+            
+            if (format === 'json') {
+                // 导出JSON格式
+                const exportData = {
+                    user: currentUser.username,
+                    exportTime: new Date().toLocaleString('zh-CN'),
+                    totalIncome: document.getElementById('totalIncome').textContent,
+                    totalExpense: document.getElementById('totalExpense').textContent,
+                    balance: document.getElementById('balance').textContent,
+                    records: records.map(record => ({
+                        类型: record.type === 'income' ? '收入' : '支出',
+                        金额: `¥ ${record.amount.toFixed(2)}`,
+                        备注: record.desc,
+                        日期: new Date(record.date).toLocaleDateString('zh-CN'),
+                        创建时间: new Date(record.createTime).toLocaleString('zh-CN')
+                    }))
                 };
                 
-                Toast.show('记录已删除');
+                const jsonString = JSON.stringify(exportData, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${fileName}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+            } else if (format === 'excel') {
+                // 导出Excel格式
+                // 准备Excel数据
+                const excelData = records.map(record => ({
+                    类型: record.type === 'income' ? '收入' : '支出',
+                    金额: record.amount.toFixed(2),
+                    备注: record.desc,
+                    交易日期: new Date(record.date).toLocaleDateString('zh-CN'),
+                    创建时间: new Date(record.createTime).toLocaleString('zh-CN')
+                }));
+                
+                // 添加统计行
+                excelData.unshift({
+                    类型: '统计',
+                    金额: '',
+                    备注: `总收入: ${document.getElementById('totalIncome').textContent}`,
+                    交易日期: `总支出: ${document.getElementById('totalExpense').textContent}`,
+                    创建时间: `余额: ${document.getElementById('balance').textContent}`
+                });
+                excelData.unshift({
+                    类型: '用户',
+                    金额: currentUser.username,
+                    备注: `导出时间: ${new Date().toLocaleString('zh-CN')}`,
+                    交易日期: '',
+                    创建时间: ''
+                });
+                excelData.unshift({}); // 空行分隔
+                
+                // 创建工作簿和工作表
+                const ws = XLSX.utils.json_to_sheet(excelData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, '记账记录');
+                
+                // 导出Excel文件
+                XLSX.writeFile(wb, `${fileName}.xlsx`);
             }
+            
+            showToast(`数据已导出为${format.toUpperCase()}格式`, 'success');
+        }
+
+        // 显示提示框
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            
+            // 设置样式
+            toast.className = 'toast';
+            if (type === 'success') {
+                toast.classList.add('toast-success');
+            } else if (type === 'error') {
+                toast.classList.add('toast-error');
+            } else if (type === 'warning') {
+                toast.classList.add('toast-warning');
+            }
+            
+            // 显示提示
+            toast.classList.add('show');
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
         }
     </script>
 </body>
